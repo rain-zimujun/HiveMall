@@ -6,21 +6,21 @@ HiveMall 是一套带文字和语音客服的网上商城。顾客可以在电�
 
 ## 商城预览
 
-![HiveMall 桌面首页，展示商品搜索、分类入口、推荐商品和右下角的智能客服](https://raw.githubusercontent.com/rain-zimujun/hivemall-web/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/storefront.jpg)
+![HiveMall 桌面首页，展示商品搜索、分类入口、推荐商品和右下角的智能客服](https://raw.githubusercontent.com/rain-zimujun/hivemall-web/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/storefront.jpg)
 
 手机端可以只结算部分商品。下图中，顾客把相机加入购物车，结算时只勾选相机，把台灯留到下次购买。模拟支付后，订单详情显示「已支付」。
 
 <p align="center">
-  <a href="https://github.com/rain-zimujun/hivemall-web/blob/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/product.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/product.jpg" width="32%" alt="相机详情页，可选择数量、加入购物车或立即购买"></a>
-  <a href="https://github.com/rain-zimujun/hivemall-web/blob/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/cart.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/cart.jpg" width="32%" alt="购物车只勾选相机，台灯未计入结算金额"></a>
-  <a href="https://github.com/rain-zimujun/hivemall-web/blob/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/order.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/order.jpg" width="32%" alt="模拟支付后的相机订单，状态为已支付，下方有问这笔订单入口"></a>
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/product.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/product.jpg" width="32%" alt="相机详情页，可选择数量、加入购物车或立即购买"></a>
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/cart.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/cart.jpg" width="32%" alt="购物车只勾选相机，台灯未计入结算金额"></a>
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/order.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/order.jpg" width="32%" alt="模拟支付后的相机订单，状态为已支付，下方有问这笔订单入口"></a>
 </p>
 
 ## 智能客服
 
 从「我的订单」选中耳机，点「问这笔订单」，直接问「发货了吗」，无需复制订单号。客服查到这笔订单已出库，同时说明暂时看不到快递位置。
 
-![顾客在订单列表选中耳机并问发货了吗，客服回答已出库，提供查看订单的入口](https://raw.githubusercontent.com/rain-zimujun/hivemall-web/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/order-support.jpg)
+![顾客在订单列表选中耳机并问发货了吗，客服回答已出库，提供查看订单的入口](https://raw.githubusercontent.com/rain-zimujun/hivemall-web/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/order-support.jpg)
 
 文字和语音客服共用一套路由。能确定意图的常见问题直接用已发布的话术回答。遇到改口、否定或多件事，先判断顾客最后想查什么。可以试试这些[多轮对话](https://github.com/rain-zimujun/support-router#从一句话到下一步)。
 
@@ -29,6 +29,10 @@ HiveMall 是一套带文字和语音客服的网上商城。顾客可以在电�
 | 「退款」→「查进度」 | 沿用退款话题，说明去哪里核对退款记录，避免把订单关闭误当成退款到账。 |
 | 「我想改地址，顺便查下发货没」→「第一个」 | 先分清改地址和查发货两个问题，再按顾客的选择解释修改地址簿对已有订单的影响。 |
 | 「帮我查订单，不要念购物车」 | 只查询选中的订单，不读取购物车。 |
+| 「转员工」→「是，先别转」 | 先问是否要找人工，随后撤回转接。 |
+| 「退款」→「第三个」→「第二个」 | 重新列出刚才的两个选项，顾客重选后继续解释退款进度。 |
+| 「怎么退款」→「可以吗」 | 问清顾客想了解退款条件还是申请步骤。 |
+| 「我的包裹收了」 | 核实是已经收到，还是物流显示签收但实际没拿到。 |
 | 「帮我搜一下耳机」→「第一款多少钱」 | 全双工通话接入购物智能体后，按刚才介绍的顺序查询商品详情。 |
 
 ## 语音客服
@@ -36,9 +40,9 @@ HiveMall 是一套带文字和语音客服的网上商城。顾客可以在电�
 点客服面板顶部的电话按钮，就能通过浏览器和客服通话，无需电话号码。下图中，顾客先问「退款」，说「等我一下」后离开片刻。回来时只说「查进度」，客服就能接着回答退款问题。
 
 <p align="center">
-  <a href="https://github.com/rain-zimujun/support-router/blob/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/call-question.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/call-question.jpg" width="32%" alt="通话中询问退款，客服追问要了解办理流程还是查询进度"></a>
-  <a href="https://github.com/rain-zimujun/support-router/blob/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/call-hold.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/call-hold.jpg" width="32%" alt="客服暂停播报，通话界面显示正在等你，可静音或继续"></a>
-  <a href="https://github.com/rain-zimujun/support-router/blob/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/call-resume.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/call-resume.jpg" width="32%" alt="恢复通话后只说查进度，客服沿用退款话题作答"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/call-question.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/call-question.jpg" width="32%" alt="通话中询问退款，客服追问要了解办理流程还是查询进度"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/call-hold.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/call-hold.jpg" width="32%" alt="客服暂停播报，通话界面显示正在等你，可静音或继续"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/call-resume.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/call-resume.jpg" width="32%" alt="恢复通话后只说查进度，客服沿用退款话题作答"></a>
 </p>
 
 通话支持插话。等待时客服不会因静默主动挂断，麦克风仍会收音，需要时可点「静音」。以上画面来自本地 LiveKit 测试，音源为合成信号，模型响应由模拟器生成。
@@ -48,8 +52,8 @@ HiveMall 是一套带文字和语音客服的网上商城。顾客可以在电�
 管理员可以分别保存两套方案的模型、音色和密钥。切换只影响新通话。点击下图可放大查看左侧的实时全双工设置和右侧的分段语音设置。
 
 <p align="center">
-  <a href="https://github.com/rain-zimujun/hivemall-web/blob/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/voice-admin.png"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/6d7f6502893e45ab2c24ea7bd1650d6c81f90b9c/docs/screenshots/voice-admin.png" width="49%" align="top" alt="实时全双工设置，包含实时语音模型、只读任务委派和音色"></a>
-  <a href="https://github.com/rain-zimujun/support-router/blob/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/voice-settings.png"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/374f56981e21b68c3fb2bd8fcfcfc047f3f7fe4b/docs/screenshots/voice-settings.png" width="49%" align="top" alt="分段语音设置，包含语音识别、兜底模型、语音合成和音色"></a>
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/voice-admin.png"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/f64619f072217563636b54ad3f394bf2e9d5b179/docs/screenshots/voice-admin.png" width="49%" align="top" alt="实时全双工设置，包含实时语音模型、只读任务委派和音色"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/voice-settings.png"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/48e759516b1fd91b1ac802351abb5560eb7ec9a4/docs/screenshots/voice-settings.png" width="49%" align="top" alt="分段语音设置，包含语音识别、兜底模型、语音合成和音色"></a>
 </p>
 
 - **实时全双工**由 OpenAI 实时语音模型负责听和说。可把商城问题直接交给现有购物智能体。查单、购物车摘要和简单商品搜索走程序查询，复杂选购和政策问题才由智能体调用商品工具或知识库。
