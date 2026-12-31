@@ -1,0 +1,9 @@
+[submodule "hivemall-api"]
+	path = hivemall-api
+	url = https://github.com/rain-zimujun/hivemall-api.git
+[submodule "hivemall-web"]
+	path = hivemall-web
+	url = https://github.com/rain-zimujun/hivemall-web.git
+[submodule "support-router"]
+	path = support-router
+	url = https://github.com/rain-zimujun/support-router.git
