@@ -1,20 +1,104 @@
 # HiveMall 蜂巢商城
 
-HiveMall 是一个前后端分离的电商项目，覆盖商品浏览、购物车、下单、订单查询与售后咨询。商城通过 HTTP 接入独立客服服务，常见问题由意图路由直接匹配知识库，追问可以沿用上一轮的话题。
+HiveMall 是一套带文字和语音客服的网上商城。顾客可以在电脑或手机上选购商品，下单后直接问「发货了吗」。通话中说「等我一下」，客服会暂停播报，等顾客回来接着聊。
 
-这个仓库是项目的统一入口。三个子项目独立开发和发布，主仓库通过 Git Submodule 记录一组可以一起检出的版本。
+[快速启动](#快速启动) · [智能客服](#智能客服) · [语音通话](#语音客服) · [架构](#系统架构) · [仓库](#子项目)
 
-## 项目组成
+## 商城预览
 
-| 子模块 | 主要职责 | 技术栈 |
-| --- | --- | --- |
-| [hivemall-web](https://github.com/rain-zimujun/hivemall-web) | 桌面和手机商城、商品详情、购物车、订单、客服面板与语音管理后台 | Vue 3、TypeScript、Vite |
-| [hivemall-api](https://github.com/rain-zimujun/hivemall-api) | 用户与管理员认证、商品、库存、订单与业务权限 | Java 17、Spring Boot 3、MyBatis、MySQL、Redis、RabbitMQ |
-| [support-router](https://github.com/rain-zimujun/support-router) | 多轮意图识别、知识库、客服网关、双模式语音服务与可选购物助手 | Python、FastAPI、LiveKit Agents、LangGraph |
+![HiveMall 桌面首页，展示商品搜索、分类入口、推荐商品和右下角的智能客服](https://raw.githubusercontent.com/rain-zimujun/hivemall-web/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/storefront.jpg)
 
-## 快速体验
+手机端可以只结算部分商品。下图中，顾客把相机加入购物车，结算时只勾选相机，把台灯留到下次购买。模拟支付后，订单详情显示「已支付」。
 
-安装 Git 和 Node.js 22.12 或更高版本。递归克隆会一次拉取主仓库和三个子模块。
+<p align="center">
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/product.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/product.jpg" width="32%" alt="相机详情页，可选择数量、加入购物车或立即购买"></a>
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/cart.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/cart.jpg" width="32%" alt="购物车只勾选相机，台灯未计入结算金额"></a>
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/order.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/order.jpg" width="32%" alt="模拟支付后的相机订单，状态为已支付，下方有问这笔订单入口"></a>
+</p>
+
+## 智能客服
+
+从「我的订单」选中耳机，点「问这笔订单」，直接问「发货了吗」，无需复制订单号。客服查到这笔订单已出库，同时说明暂时看不到快递位置。
+
+![顾客在订单列表选中耳机并问发货了吗，客服回答已出库，提供查看订单的入口](https://raw.githubusercontent.com/rain-zimujun/hivemall-web/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/order-support.jpg)
+
+接入独立客服后，常见问题可以直接匹配知识库，无需调用大模型。试试下面两组[多轮对话](https://github.com/rain-zimujun/support-router#从一句话到下一步)。
+
+| 顾客怎么问 | 客服如何理解 |
+| --- | --- |
+| 「退款」→「查进度」 | 沿用退款话题，说明去哪里核对退款记录，避免把订单关闭误当成退款到账。 |
+| 「我想改地址，顺便查下发货没」→「第一个」 | 先分清改地址和查发货两个问题，再按顾客的选择解释修改地址簿对已有订单的影响。 |
+
+## 语音客服
+
+点客服面板顶部的电话按钮，就能通过浏览器和客服通话，无需电话号码。下图中，顾客先问「退款」，说「等我一下」后离开片刻。回来时只说「查进度」，客服就能接着回答退款问题。
+
+<p align="center">
+  <a href="https://github.com/rain-zimujun/support-router/blob/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/call-question.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/call-question.jpg" width="32%" alt="通话中询问退款，客服追问要了解办理流程还是查询进度"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/call-hold.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/call-hold.jpg" width="32%" alt="客服暂停播报，通话界面显示正在等你，可静音或继续"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/call-resume.jpg"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/call-resume.jpg" width="32%" alt="恢复通话后只说查进度，客服沿用退款话题作答"></a>
+</p>
+
+通话支持插话。等待时客服不会因静默主动挂断，麦克风仍会收音，需要时可点「静音」。以上画面来自本地 LiveKit 测试，音源为合成信号，模型响应由模拟器生成。
+
+### 在后台切换通话方案
+
+管理员可以分别保存两套方案的模型、音色和密钥。切换只影响新通话。点击下图可放大查看左侧的实时全双工设置和右侧的分段语音设置。
+
+<p align="center">
+  <a href="https://github.com/rain-zimujun/hivemall-web/blob/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/voice-admin.png"><img src="https://raw.githubusercontent.com/rain-zimujun/hivemall-web/c2ef0b73f9055999fc0dd7327a0970badd67028e/docs/screenshots/voice-admin.png" width="49%" alt="实时全双工设置，包含实时语音模型、后台推理模型和音色"></a>
+  <a href="https://github.com/rain-zimujun/support-router/blob/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/voice-settings.png"><img src="https://raw.githubusercontent.com/rain-zimujun/support-router/f8974c1f7cb79c92ef13798a0ab01a31f78830c3/docs/screenshots/voice-settings.png" width="49%" alt="分段语音设置，包含语音识别、兜底模型、语音合成和音色"></a>
+</p>
+
+- **实时全双工**由 OpenAI 实时语音模型负责听和说。需要查询商城信息时，可委派后台模型调用只读工具。
+- **分段语音**先由硅基流动的语音识别模型转写。意图路由命中后直接合成语音，遇到未识别或多个意图时，可让语言模型从已发布的话术中选答。
+
+## 系统架构
+
+网页端通过 HTTP 请求商城和客服接口。通话双方加入同一个 LiveKit 房间，通过 WebRTC 双向传输音频。文字和语音服务共用意图路由与商城知识库。
+
+```mermaid
+flowchart TD
+    Web("商城网页")
+    Web -->|商品与订单| API("商城 API")
+    Web -->|文字咨询| Gateway("客服网关")
+    Web -->|通话凭证| Voice("语音服务")
+    Web <-->|WebRTC| Room("LiveKit 房间")
+    Room <-->|音频| Voice
+    API --> DB("MySQL · Redis<br/>RabbitMQ")
+    Gateway --> Router("意图路由")
+    Voice -->|业务咨询| Router
+    Router --> KB[("项目知识库")]
+    Voice <--> Models("语音模型")
+    classDef web fill:#e4f5eb,stroke:#91bea3,color:#203e2c
+    classDef service fill:#f6f7f9,stroke:#b7bec9,color:#283443
+    classDef data fill:#e7f1ff,stroke:#97b5d9,color:#223c58
+    classDef model fill:#f3edff,stroke:#b9a5db,color:#3d3157
+    class Web web
+    class API,Gateway,Voice,Room,Router service
+    class DB,KB data
+    class Models model
+```
+
+**查单权限由商城控制。** 网页用顾客当前的登录凭证读取订单。语音服务只能取得拨号前选中订单的状态码，不能代办支付、取消或退款。管理后台通过商城 API 验证管理员身份。
+
+本地开发时，商城 API 默认监听 `28019`，意图路由、客服网关和语音服务分别监听 `8002`、`8003` 和 `8004`。
+
+## 子项目
+
+三个子项目独立发布，主仓库用 Git Submodule 固定一组可一起检出的版本。
+
+| 仓库 | 功能与技术栈 |
+| --- | --- |
+| [hivemall-web](https://github.com/rain-zimujun/hivemall-web) | 商城页面、客服面板与[语音管理后台](https://github.com/rain-zimujun/hivemall-web#语音管理)<br>Vue 3、TypeScript、Vite |
+| [hivemall-api](https://github.com/rain-zimujun/hivemall-api) | 用户和管理员认证、商品、库存、[下单与出库](https://github.com/rain-zimujun/hivemall-api#从下单到出库)<br>Java 17、Spring Boot 3、MyBatis、MySQL、Redis、RabbitMQ |
+| [support-router](https://github.com/rain-zimujun/support-router) | 意图识别、知识库、文字网关、网页通话与可选购物助手<br>Python、FastAPI、LiveKit Agents、LangGraph |
+
+要把客服[接入其他项目](https://github.com/rain-zimujun/support-router#接入自己的项目)，可以独立部署路由服务，为每个项目配置知识库和密钥，由各自的业务系统处理查单等需要授权的操作。
+
+## 快速启动
+
+安装 Git 和 Node.js 22.12 或更高版本。默认模式使用 18 件示例商品，无需数据库和模型密钥。
 
 ```sh
 git clone --recurse-submodules https://github.com/rain-zimujun/HiveMall.git
@@ -23,36 +107,21 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的地址，通常为 [http://127.0.0.1:5173](http://127.0.0.1:5173)。默认模式使用示例数据，无需数据库或模型密钥。可以挑选商品、加入购物车、模拟支付，再从订单详情点击「问这笔订单」体验客服。
+打开终端显示的地址，通常为 [http://127.0.0.1:5173](http://127.0.0.1:5173)。可以选购、下单、模拟支付，再从订单详情打开客服。演示订单不会产生真实交易。
 
-如果已经普通克隆了主仓库，在根目录执行 `git submodule update --init --recursive` 即可补齐源码。
+如果已克隆主仓库但子目录为空，在主仓库根目录执行 `git submodule update --init --recursive`。
 
-## 接入独立客服和商城后端
+| 前端命令 | 商品和订单 | 客服功能 |
+| --- | --- | --- |
+| `npm run dev` | 本地示例数据 | 快捷自助、演示坐席 |
+| `npm run dev:support` | 本地示例数据 | 独立客服、多轮追问 |
+| `npm run dev:api` | Java 商城 API | 默认连接独立客服，可单独关闭 |
 
-```mermaid
-flowchart TD
-    Web["HiveMall 网页端"]
-    Web -->|"商品、购物车、订单"| API["商城 API · 28019"]
-    Web -->|"POST /support/route"| Gateway["客服网关 · 8003"]
-    Web -->|"管理设置与通话票据"| Voice["语音服务 · 8004"]
-    Web <-->|"WebRTC 音频"| RTC["LiveKit 房间"]
-    RTC <-->|"双向音频"| Voice
-    Voice -->|"校验管理员"| API
-    Voice -->|"咨询与追问"| Router
-    API --> DB[("MySQL")]
-    API --> Cache[("Redis")]
-    API --> MQ["RabbitMQ"]
-    Gateway --> Router["意图路由 · 8002"]
-    Router --> KB["HiveMall 知识库"]
-```
+以下命令从主仓库根目录执行。前端依赖只需安装一次，切换模式前先停止原来的开发进程。
 
-网页端负责展示回复和操作入口。查单使用当前用户的商城登录态，订单变更由商城后端校验权限。客服网关只把问题和可选的上下文标记交给意图路由。
+### 联调文字客服
 
-以下命令分别在主仓库根目录的新终端中执行。前端依赖只需安装一次，切换模式前先停止当前 Vite 进程。
-
-### 1. 使用示例商品联调客服
-
-安装 Docker Compose，在 `support-router/.env` 中为 `SUPPORT_ROUTER_KEY` 设置一个随机生成的独立密钥。只在服务端保存该文件。随后运行以下命令。
+安装 Docker Compose，在 `support-router/.env` 中将 `SUPPORT_ROUTER_KEY` 设为独立的随机密钥，保存在服务端。也可按[本机 Python 启动说明](https://github.com/rain-zimujun/support-router/tree/main/integrations/hivemall#先运行网页客服)运行路由和网关。
 
 ```sh
 docker compose -f support-router/compose.yaml up -d --build router gateway
@@ -60,11 +129,11 @@ cd hivemall-web
 npm run dev:support
 ```
 
-打开「智能客服」，先输入「退款」，再输入「查进度」，观察客服如何根据上下文理解第二句话。基础问答无需大模型。若希望用 Python 直接运行，参阅[商城客服接入指南](https://github.com/rain-zimujun/support-router/tree/main/integrations/hivemall)。
+打开「智能客服」，依次发送「退款」和「查进度」，验证第二句话是否沿用了退款话题。
 
-### 2. 接入真实商城 API
+### 接入商城后端
 
-保留上一步的客服服务，在独立开发环境中启动商城后端及其依赖。首次启动前请查阅[数据库初始化说明](https://github.com/rain-zimujun/hivemall-api#快速启动)，避免在已有业务库执行初始化脚本。
+保留文字客服服务，在独立开发环境启动商城 API、MySQL、Redis 和 RabbitMQ。首次启动会向空的 MySQL 数据卷导入[示例数据](https://github.com/rain-zimujun/hivemall-api#快速启动)。该模式会读写连接的数据库。
 
 ```sh
 docker compose -f hivemall-api/docker-compose.yml up -d --build
@@ -72,24 +141,18 @@ cd hivemall-web
 npm run dev:api
 ```
 
-服务就绪后可打开 [API 文档](http://localhost:28019/swagger-ui/index.html)。如需调整代理地址或只连接商城后端，参阅[网页端配置](https://github.com/rain-zimujun/hivemall-web/blob/main/docs/support/integration.md)。
+服务就绪后可打开 [Swagger UI](http://localhost:28019/swagger-ui/index.html)。只需联调商城时，在 `hivemall-web/.env.local` 设置 `VITE_SUPPORT_ROUTER=false`。代理地址与部署方式见[前端接入说明](https://github.com/rain-zimujun/hivemall-web/blob/main/docs/support/integration.md)。
 
-### 3. 开启网页语音客服
+### 开通网页语音
 
-语音通话通过 LiveKit 房间收发音频，无需电话号码。按[语音服务配置](https://github.com/rain-zimujun/support-router/blob/main/docs/voice.md)部署 LiveKit 和语音服务，并按[前端接入指南](https://github.com/rain-zimujun/hivemall-web/blob/main/docs/support/voice.md)启用同源代理。模型凭证和加密密钥由服务端保管。
-
-打开网页端的「管理后台」或 `/#/admin/voice`，使用商城管理员账号登录。选择方案，配置模型、音色和对应的 API 密钥，打开开关并保存。两套配置单独保留，切换只影响新通话。
-
-| 通话方案 | 处理方式 |
-| --- | --- |
-| 实时全双工 | OpenAI 的实时语音模型负责听和说，需要查询商城时委派后台模型调用只读工具。 |
-| 分段语音 | 硅基流动的语音识别模型先将问题转成文字，意图路由命中后直接合成语音，未命中再由语言模型从已发布话术里选择答案。 |
-
-顾客打开「智能客服」，点电话按钮发起通话。可以插话、说「等我一下」暂停播报，再说「我回来了」继续。需要查单时先在订单详情点击「问这笔订单」。语音服务只核对当前选中订单的状态，不代办支付、取消或退款。
+1. 启动商城 API 和意图路由，按[语音服务指南](https://github.com/rain-zimujun/support-router/blob/main/docs/voice.md)配置 LiveKit 和语音服务。已有文字路由时可复用同一实例，确保语音服务的路由地址和密钥与它匹配。
+2. 按[网页通话指南](https://github.com/rain-zimujun/hivemall-web/blob/main/docs/support/voice.md)配置同源代理，设置 `VITE_VOICE_ENABLED=true` 后重启前端。模型凭证和加密密钥由服务端保管。
+3. 从商城页脚进入「管理后台」或打开 `/#/admin/voice`，使用商城管理员账号登录。选好方案、模型与音色，填写有相应权限的 API 密钥，打开开关并保存。
+4. 顾客打开「智能客服」，点电话按钮并选择「开始通话」，允许浏览器使用麦克风。要查单，先在订单详情点击「问这笔订单」。
 
 ## 更新与协作
 
-**拉取主仓库指定的版本**。先保存各子模块内的本地修改，再在主仓库根目录运行以下命令。
+先保存子模块内的本地修改，再在主仓库根目录拉取指定版本。
 
 ```sh
 git pull --ff-only
@@ -97,7 +160,10 @@ git submodule update --init --recursive
 git submodule status
 ```
 
-**发布新的子模块组合**。先在对应子仓库的分支上提交并推送代码。以更新网页端为例，在主仓库根目录拉取网页端最新默认分支，检查变更并完成联调，再提交新的版本指针。
+<details>
+<summary>维护者如何更新子模块版本</summary>
+
+先在对应子仓库的分支上提交并推送代码。以网页端为例，在主仓库根目录拉取网页端最新默认分支，检查差异并完成联调，再提交新版本指针。
 
 ```sh
 git submodule update --remote -- hivemall-web
@@ -107,7 +173,9 @@ git commit -m "Update HiveMall web"
 git push origin main
 ```
 
-主仓库记录具体提交。子仓库发布新版本后，已检出的组合会保持原样，直到主仓库更新对应指针。
+本页截图直接引用子仓库中的具体提交。界面有变化时，一并更新对应的图片链接和说明。
+
+</details>
 
 ## 项目来源
 
