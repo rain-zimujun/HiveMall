@@ -8,9 +8,9 @@ HiveMall 是一个前后端分离的电商项目，覆盖商品浏览、购物�
 
 | 子模块 | 主要职责 | 技术栈 |
 | --- | --- | --- |
-| [hivemall-web](https://github.com/rain-zimujun/hivemall-web) | 桌面和手机商城、商品详情、购物车、订单与客服面板 | Vue 3、TypeScript、Vite |
+| [hivemall-web](https://github.com/rain-zimujun/hivemall-web) | 桌面和手机商城、商品详情、购物车、订单、客服面板与语音管理后台 | Vue 3、TypeScript、Vite |
 | [hivemall-api](https://github.com/rain-zimujun/hivemall-api) | 用户与管理员认证、商品、库存、订单与业务权限 | Java 17、Spring Boot 3、MyBatis、MySQL、Redis、RabbitMQ |
-| [support-router](https://github.com/rain-zimujun/support-router) | 多轮意图识别、知识库、商城客服网关与可选购物助手 | Python、FastAPI、LangGraph |
+| [support-router](https://github.com/rain-zimujun/support-router) | 多轮意图识别、知识库、客服网关、双模式语音服务与可选购物助手 | Python、FastAPI、LiveKit Agents、LangGraph |
 
 ## 快速体验
 
@@ -34,6 +34,11 @@ flowchart TD
     Web["HiveMall 网页端"]
     Web -->|"商品、购物车、订单"| API["商城 API · 28019"]
     Web -->|"POST /support/route"| Gateway["客服网关 · 8003"]
+    Web -->|"管理设置与通话票据"| Voice["语音服务 · 8004"]
+    Web <-->|"WebRTC 音频"| RTC["LiveKit 房间"]
+    RTC <-->|"双向音频"| Voice
+    Voice -->|"校验管理员"| API
+    Voice -->|"咨询与追问"| Router
     API --> DB[("MySQL")]
     API --> Cache[("Redis")]
     API --> MQ["RabbitMQ"]
@@ -68,6 +73,19 @@ npm run dev:api
 ```
 
 服务就绪后可打开 [API 文档](http://localhost:28019/swagger-ui/index.html)。如需调整代理地址或只连接商城后端，参阅[网页端配置](https://github.com/rain-zimujun/hivemall-web/blob/main/docs/support/integration.md)。
+
+### 3. 开启网页语音客服
+
+语音通话通过 LiveKit 房间收发音频，无需电话号码。按[语音服务配置](https://github.com/rain-zimujun/support-router/blob/main/docs/voice.md)部署 LiveKit 和语音服务，并按[前端接入指南](https://github.com/rain-zimujun/hivemall-web/blob/main/docs/support/voice.md)启用同源代理。模型凭证和加密密钥由服务端保管。
+
+打开网页端的「管理后台」或 `/#/admin/voice`，使用商城管理员账号登录。选择方案，配置模型、音色和对应的 API 密钥，打开开关并保存。两套配置单独保留，切换只影响新通话。
+
+| 通话方案 | 处理方式 |
+| --- | --- |
+| 实时全双工 | OpenAI 的实时语音模型负责听和说，需要查询商城时委派后台模型调用只读工具。 |
+| 分段语音 | 硅基流动的语音识别模型先将问题转成文字，意图路由命中后直接合成语音，未命中再由语言模型从已发布话术里选择答案。 |
+
+顾客打开「智能客服」，点电话按钮发起通话。可以插话、说「等我一下」暂停播报，再说「我回来了」继续。需要查单时先在订单详情点击「问这笔订单」。语音服务只核对当前选中订单的状态，不代办支付、取消或退款。
 
 ## 更新与协作
 
